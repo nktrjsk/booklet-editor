@@ -5,11 +5,12 @@ interface ToolbarProps {
   onExport: () => void;
   onPrint: () => void;
   onLoadTest: () => void;
+  printArmed: boolean;
   exportEnabled: boolean;
   isProcessing: boolean;
 }
 
-export function Toolbar({ onFileSelected, onExport, onPrint, onLoadTest, exportEnabled, isProcessing }: ToolbarProps) {
+export function Toolbar({ onFileSelected, onExport, onPrint, onLoadTest, printArmed, exportEnabled, isProcessing }: ToolbarProps) {
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) onFileSelected(file);
@@ -31,7 +32,7 @@ export function Toolbar({ onFileSelected, onExport, onPrint, onLoadTest, exportE
         Export
       </button>
       <button onClick={onPrint} disabled={!exportEnabled}>
-        Print
+        {printArmed ? 'Have you read the notice?' : 'Print'}
       </button>
       <button onClick={onLoadTest} title="Load the bundled 8-page test PDF for a test print">
         Load test PDF
