@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import testPdfUrl from '../../examples/test-booklet.pdf?url';
-import { imposeBooklet } from '../pdf/impose.ts';
+import { DUPLEX_FLIP, imposeBooklet } from '../pdf/impose.ts';
 import { renderPreview } from '../preview/renderPreview.ts';
 import { impositionReducer, initialImpositionState } from '../state/impositionReducer.ts';
 import { ConfigForm } from './ConfigForm.tsx';
@@ -11,6 +11,9 @@ export function App() {
   const [state, dispatch] = useReducer(impositionReducer, initialImpositionState);
   const [canvases, setCanvases] = useState<HTMLCanvasElement[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  // First click on Print only arms it (button asks "Have you read the notice?");
+  // the second click actually opens the PDF.
+  const [printArmed, setPrintArmed] = useState(false);
   // The raw source bytes are kept around (rather than only the imposed
   // output) so that changing config.sheetsPerSignature can re-run the
   // impose + preview pipeline without requiring the user to re-open the
@@ -91,12 +94,22 @@ export function App() {
   // this" note); printing from the browser does not remove that requirement.
   const handlePrint = useCallback(() => {
     if (!state.outputBytes) return;
+    if (!printArmed) {
+      setPrintArmed(true);
+      return;
+    }
+    setPrintArmed(false);
     const blob = new Blob([new Uint8Array(state.outputBytes)], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank', 'noopener');
     // Keep the URL alive long enough for the new tab to load the PDF, then
     // release it. Revoking synchronously would abort the load.
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }, [state.outputBytes, printArmed]);
+
+  // A new or changed output starts unarmed again.
+  useEffect(() => {
+    setPrintArmed(false);
   }, [state.outputBytes]);
 
   return (
@@ -107,9 +120,18 @@ export function App() {
         onExport={handleExport}
         onPrint={handlePrint}
         onLoadTest={handleLoadTest}
+        printArmed={printArmed}
         exportEnabled={state.status === 'success'}
         isProcessing={isProcessing}
       />
+      <p className="print-note" role="note">
+        <span className="print-note-icon" aria-hidden="true">!</span>
+        <span>
+          <strong>How to print this:</strong> Print double-sided (duplex), flip on{' '}
+          <strong>{DUPLEX_FLIP}</strong>, and disable &quot;Fit to page&quot; / &quot;Auto-rotate
+          &amp; scale&quot; in the print dialog.
+        </span>
+      </p>
       {state.status === 'error' && (
         <div className="error-banner" role="alert">
           {state.error}

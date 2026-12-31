@@ -110,12 +110,6 @@ export function ConfigForm({
             physically. Try a smaller &quot;sheets per signature&quot; value.
           </p>
         ))}
-
-      <p className="print-note">
-        <strong>How to print this:</strong> Print double-sided (duplex), flip on{' '}
-        <strong>{DUPLEX_FLIP}</strong>, and disable &quot;Fit to page&quot; / &quot;Auto-rotate
-        &amp; scale&quot; in the print dialog.
-      </p>
     </div>
   );
 }
