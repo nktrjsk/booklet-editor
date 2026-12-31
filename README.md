@@ -30,7 +30,7 @@ npm run preview  # serve the production build
 
 Works: PDF in, correct page order, preview, export, multiple signatures. 54 unit tests pass and the production build works. A headless browser run (open a 10-page PDF, preview, export) also passed.
 
-Not yet verified: the duplex flip (short edge) on real paper. See [DONE.md](DONE.md).
+The duplex flip (short edge) was verified with a real test print on 2026-12-31. See [DONE.md](DONE.md).
 
 ## Test print
 
