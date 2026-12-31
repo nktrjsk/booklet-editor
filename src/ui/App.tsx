@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
+import testPdfUrl from '../../examples/test-booklet.pdf?url';
 import { imposeBooklet } from '../pdf/impose.ts';
 import { renderPreview } from '../preview/renderPreview.ts';
 import { impositionReducer, initialImpositionState } from '../state/impositionReducer.ts';
@@ -22,6 +23,13 @@ export function App() {
     setCanvases([]);
     setSourceBytes(bytes);
   }, []);
+
+  // Load the bundled test PDF as if the user had picked it (for test prints).
+  const handleLoadTest = useCallback(async () => {
+    const response = await fetch(testPdfUrl);
+    const blob = await response.blob();
+    await handleFileSelected(new File([blob], 'test-booklet.pdf', { type: 'application/pdf' }));
+  }, [handleFileSelected]);
 
   // Re-run the impose + preview pipeline whenever the loaded source bytes
   // or the signature-chunking config change.
@@ -98,6 +106,7 @@ export function App() {
         onFileSelected={handleFileSelected}
         onExport={handleExport}
         onPrint={handlePrint}
+        onLoadTest={handleLoadTest}
         exportEnabled={state.status === 'success'}
         isProcessing={isProcessing}
       />
