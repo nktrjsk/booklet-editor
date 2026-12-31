@@ -36,7 +36,7 @@ Not yet verified: the duplex flip (short edge) on real paper. See [DONE.md](DONE
 
 [examples/test-booklet.pdf](examples/test-booklet.pdf) is an 8-page A5 test document: each page has a huge page number and an arrow marked TOP. Use it to check the duplex flip before printing a real booklet.
 
-1. Open the file in the app and click **Export** (or **Print**).
+1. In the app click **Load test PDF** (or open the file yourself), then **Export** (or **Print**).
 2. Print the exported PDF on 2 sheets of A4: double-sided, flip on the **short edge**, scaling 100%.
 3. Stack the sheets in the order they came out, fold the stack in half.
 4. **Pass:** you read pages 1 to 8 in order and every TOP arrow points to the top edge of the booklet. If the back sides are upside down, the flip is wrong: switch `DUPLEX_FLIP` in `src/pdf/impose.ts` to `'long-edge'` and update the print note in `src/ui/ConfigForm.tsx`.
